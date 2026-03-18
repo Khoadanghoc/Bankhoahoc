@@ -44,10 +44,39 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         
         <form method="POST" action="">
             <input type="text" name="user" placeholder="Tên đăng nhập" required>
-            <input type="password" name="pass" placeholder="Mật khẩu" required>
+            <div class="form-group" style="margin-bottom: 20px;">  
+    <div style="position: relative;">
+        <input type="password" name="pass" id="matkhau_login" required placeholder="Nhập mật khẩu..." style="width: 100%; padding: 12px; padding-right: 45px; border: 1px solid #ccc; border-radius: 5px; font-size: 15px; box-sizing: border-box;">
+        
+        <span id="eye_login" onclick="togglePasswordLogin()" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #888; font-size: 18px; user-select: none;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+        </span>
+    </div>
+</div>
             <button type="submit">Đăng nhập</button>
         </form>
         <p style="text-align:center; margin-top:15px;">Chưa có tài khoản? <a href="register.php" style="color:var(--accent);">Đăng ký ngay</a></p>
     </div>
+    <script>
+    function togglePasswordLogin() {
+        var inputPass = document.getElementById("matkhau_login");
+        var eyeIconSpan = document.getElementById("eye_login");
+
+        const iconShow = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+ 
+        const iconHide = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.32m3.12-1.53c1.05-.28 2.15-.43 3.3-.43 7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+
+        if (inputPass.type === "password") {
+            inputPass.type = "text";
+            eyeIconSpan.innerHTML = iconHide; 
+        } else {
+            inputPass.type = "password";
+            eyeIconSpan.innerHTML = iconShow; 
+        }
+    }
+</script>
 </body>
 </html>

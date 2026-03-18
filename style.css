@@ -209,9 +209,6 @@ footer {
   background: #d73211;
 }
 
-/* =========================================
-   CSS CHO DROPDOWN MENU DANH MỤC
-   ========================================= */
 .dropdown {
   position: relative;
   display: inline-block;
@@ -219,7 +216,7 @@ footer {
 }
 
 .dropdown-content {
-  display: none; /* Giấu nó đi mặc định */
+  display: none;
   position: absolute;
   background-color: var(--white);
   min-width: 220px;
@@ -249,10 +246,9 @@ footer {
 .dropdown-content a:hover {
   background-color: var(--bg-light);
   color: var(--primary);
-  padding-left: 20px; /* Hiệu ứng thụt vô nhẹ nhìn cho sang */
+  padding-left: 20px; 
 }
 
-/* Phép thuật nằm ở đây: Khi hover vào hộp to thì hiện hộp nhỏ */
 .dropdown:hover .dropdown-content {
   display: block;
   animation: fadeIn 0.3s;
@@ -261,4 +257,51 @@ footer {
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(-10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+
+@media (max-width: 768px) {
+    
+
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr) !important; 
+    }
+
+    @media (max-width: 480px) {
+        .product-grid {
+            grid-template-columns: 1fr !important; 
+        }
+    }
+
+    .checkout-container {
+        flex-direction: column !important; 
+        padding: 0 10px;
+    }
+
+   
+    .checkout-container form > div[style*="display: flex"] {
+        flex-direction: column !important;
+        gap: 0 !important;
+    }
+
+    .qr-box {
+        flex-direction: column !important;
+        padding: 20px !important;
+    }
+    .qr-left {
+        border-right: none !important;
+        border-bottom: 2px dashed #eee;
+        padding-right: 0 !important;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+    }
+
+
+    .section-title {
+        font-size: 22px !important;
+    }
+    .btn-submit, .btn-done {
+        font-size: 16px !important;
+        padding: 12px !important;
+    }
 }

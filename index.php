@@ -15,6 +15,51 @@ $page = isset($_GET['page']) ? $_GET['page'] : 'home';
     <link rel="stylesheet" href="style.css">
     
     <style>
+     
+@media (max-width: 768px) {
+    
+    
+    .product-grid {
+        grid-template-columns: repeat(2, 1fr) !important; 
+        gap: 10px;
+    }
+    @media (max-width: 480px) {
+        .product-grid {
+            grid-template-columns: 1fr !important; 
+        }
+    }
+
+    .checkout-container {
+        flex-direction: column !important; 
+        margin: 15px auto !important;
+        padding: 0 10px;
+    }
+
+    .checkout-container form > div[style*="display: flex"] {
+        flex-direction: column !important;
+        gap: 0 !important;
+    }
+
+    .qr-box {
+        flex-direction: column !important;
+        padding: 20px !important;
+    }
+    .qr-left {
+        border-right: none !important;
+        border-bottom: 2px dashed #eee;
+        padding-right: 0 !important;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+    }
+
+    .section-title {
+        font-size: 22px !important;
+    }
+    .btn-submit, .btn-done {
+        font-size: 16px !important;
+        padding: 12px !important;
+    }
+}
         .dropdown { position: relative; display: flex; align-items: center; height: 100%; }
         .dropdown-content { display: none; position: absolute; background-color: white; min-width: 250px; box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.15); z-index: 101; border-radius: 6px; top: 100%; left: 0; overflow: hidden; border: 1px solid #eee; flex-direction: column; }
         .dropdown:hover .dropdown-content { display: flex; animation: fadeIn 0.2s; }
@@ -101,7 +146,6 @@ $page = isset($_GET['page']) ? $_GET['page'] : 'home';
         fetch("addcart.php?id="+id)
         .then(response => response.text())
         .then(data =>{
-            // BẮT MẠCH Ở ĐÂY: Nếu PHP báo chưa login, đá sang trang đăng nhập
             if(data.trim() === "not_logged_in") {
                 alert("Vui lòng đăng nhập để thêm khóa học vào giỏ!");
                 window.location.href = "login.php";

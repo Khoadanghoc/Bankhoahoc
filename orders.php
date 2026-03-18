@@ -3,7 +3,6 @@ session_start();
 require_once 'index_funs.php';
 $conn = connectDB();
 
-// TRẠM GÁC: Chưa đăng nhập thì cấm vào
 if(!isset($_SESSION['user'])){
     header("Location: login.php");
     exit;
@@ -11,7 +10,6 @@ if(!isset($_SESSION['user'])){
 
 $user = $_SESSION['user'];
 
-// Lấy danh sách tất cả đơn hàng của User này, xếp cái mới nhất lên đầu
 $sql_orders = "SELECT * FROM donhang WHERE user = :user ORDER BY id DESC";
 $stmt_orders = $conn->prepare($sql_orders);
 $stmt_orders->execute(['user' => $user]);
@@ -34,16 +32,13 @@ $orders = $stmt_orders->fetchAll();
         .btn-back { padding: 10px 20px; background: white; border: 1px solid #ccc; border-radius: 5px; text-decoration: none; color: #333; font-weight: bold; transition: 0.3s; }
         .btn-back:hover { background: #eee; }
 
-        /* Style cho từng khối đơn hàng */
         .order-card { background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); margin-bottom: 25px; overflow: hidden; }
-        
-        /* Header của đơn hàng (Mã đơn, Trạng thái) */
+     
         .order-header { padding: 15px 20px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; background: #fafafa; }
         .order-id { font-weight: bold; color: #333; font-size: 16px; }
         .order-date { color: #888; font-size: 14px; margin-left: 15px; }
         .order-status { font-weight: bold; font-size: 14px; color: #f39c12; text-transform: uppercase; } /* Mặc định là màu cam Đang xử lý */
 
-        /* Body chứa danh sách sản phẩm */
         .order-body { padding: 0 20px; }
         .product-item { display: flex; align-items: center; padding: 15px 0; border-bottom: 1px dashed #eee; }
         .product-item:last-child { border-bottom: none; }
@@ -53,12 +48,10 @@ $orders = $stmt_orders->fetchAll();
         .product-qty { color: #888; font-size: 14px; }
         .product-price { font-weight: bold; color: #e74c3c; font-size: 15px; }
 
-        /* Footer chứa tổng tiền */
         .order-footer { padding: 15px 20px; background: #fffcf9; border-top: 1px solid #eee; display: flex; justify-content: flex-end; align-items: center; }
         .total-label { color: #555; margin-right: 15px; font-size: 16px; }
         .total-price { font-size: 22px; color: #ee4d2d; font-weight: bold; }
         
-        /* Khi chưa có đơn hàng */
         .empty-orders { text-align: center; padding: 60px 20px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
         .empty-orders h3 { color: #555; margin-bottom: 15px; }
         .empty-orders a { display: inline-block; padding: 10px 25px; background: var(--primary); color: white; border-radius: 5px; text-decoration: none; font-weight: bold; }
@@ -77,17 +70,16 @@ $orders = $stmt_orders->fetchAll();
                 
                 <?php
                     $status_text = "Đang xử lý";
-                    $status_color = "#f39c12"; // Màu cam
-                    
+                    $status_color = "#f39c12"; 
                     if($order['trangThai'] == 1) {
                         $status_text = "Đã xác nhận";
-                        $status_color = "#3498db"; // Màu xanh dương
+                        $status_color = "#3498db"; 
                     } elseif($order['trangThai'] == 2) {
                         $status_text = "Hoàn thành";
-                        $status_color = "#27ae60"; // Màu xanh lá
+                        $status_color = "#27ae60"; 
                     } elseif($order['trangThai'] == -1) {
                         $status_text = "Đã hủy";
-                        $status_color = "#e74c3c"; // Màu đỏ
+                        $status_color = "#e74c3c"; 
                     }
                 ?>
 
@@ -104,7 +96,6 @@ $orders = $stmt_orders->fetchAll();
 
                     <div class="order-body">
                         <?php
-                            // Móc danh sách sản phẩm của Đơn hàng này ra (Dùng JOIN để lấy Tên và Hình từ bảng sanpham)
                             $sql_details = "SELECT ct.soLuong, ct.gia, sp.ten, sp.hinh 
                                             FROM chitietdonhang ct 
                                             JOIN sanpham sp ON ct.id_sanPham = sp.id 

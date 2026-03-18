@@ -14,7 +14,6 @@ $tintucs = $stmt->fetchAll();
     <?php if (count($tintucs) > 0): ?>
         <?php foreach($tintucs as $tt): ?>
             <?php
-                // Cắt lấy 250 ký tự đầu tiên của Nội Dung làm tóm tắt, bỏ các thẻ HTML đi cho đỡ lỗi giao diện
                 $tomTat = mb_substr(strip_tags($tt['NoiDung']), 0, 250) . '...';
             ?>
             <div class="news-item" style="background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border-left: 5px solid var(--accent); transition: 0.3s;">

@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// TRẠM GÁC 1: Bắt buộc đăng nhập mới cho thêm vào giỏ
 if(!isset($_SESSION['user'])){
     echo "not_logged_in";
     exit;

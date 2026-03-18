@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// TRẠM GÁC: Chưa đăng nhập cấm vô xem giỏ hàng
 if(!isset($_SESSION['user'])){
     header("Location: login.php");
     exit;
@@ -16,14 +15,13 @@ include "connect.php";
 body{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#f4f6f9; margin: 0; padding-bottom: 50px;}
 .cart{ width:90%; max-width: 900px; margin:auto; background:white; padding:30px; border-radius:10px; box-shadow:0 5px 15px rgba(0,0,0,0.05); }
 
-/* Header của Giỏ hàng chứa nút Lịch sử */
 .cart-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 20px; }
 .btn-back { text-decoration: none; color: #7f8c8d; font-weight: bold; transition: 0.2s; }
 .btn-back:hover { color: #e67e22; }
 .btn-history { background: #2980b9; color: white; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; transition: 0.3s; box-shadow: 0 2px 5px rgba(41, 128, 185, 0.3);}
 .btn-history:hover { background: #1c5980; transform: translateY(-2px); }
 
-/* Các item trong giỏ */
+
 .item{ display:flex; align-items:center; border-bottom:1px dashed #ddd; padding:20px 0; transition: 0.2s; }
 .item:hover { background: #fafafa; }
 .item img{ width:120px; height:80px; object-fit:cover; border-radius:6px; margin-right:20px; border: 1px solid #eee; }
@@ -31,7 +29,7 @@ body{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#
 .name{ font-size:18px; font-weight:bold; margin-bottom:8px; color: #2c3e50; }
 .price{ color:#7f8c8d; font-size:15px; font-weight: 500;}
 
-/* Nút tăng giảm số lượng */
+
 .qty{ width:130px; display: flex; align-items: center; justify-content: center; gap: 10px;}
 .qty a { text-decoration: none; background: #ecf0f1; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; border-radius: 4px; color: #2c3e50; font-weight: bold; transition: 0.2s;}
 .qty a:hover { background: #bdc3c7; }
@@ -42,13 +40,12 @@ body{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#
 .remove a { color: #e74c3c; text-decoration: none; font-weight: bold; padding: 8px 15px; background: #fceceb; border-radius: 5px; transition: 0.3s; font-size: 14px;}
 .remove a:hover { background: #e74c3c; color: white; }
 
-/* Tổng kết thanh toán */
 .total{ text-align:right; font-size:22px; color:#e74c3c; margin-top:25px; font-weight:bold; border-top: 2px solid #eee; padding-top: 20px;}
 .checkout{ margin-top:20px; text-align:right; }
 .checkout button{ padding:15px 35px; background:#ee4d2d; color:white; border:none; font-size:18px; border-radius:5px; cursor:pointer; font-weight: bold; transition: 0.3s; box-shadow: 0 4px 10px rgba(238, 77, 45, 0.3);}
 .checkout button:hover{ background:#d73211; transform: translateY(-2px); }
 
-/* Giỏ hàng trống */
+
 .empty-cart { text-align: center; padding: 50px 20px; }
 .empty-cart img { width: 120px; margin-bottom: 20px; opacity: 0.7; }
 .empty-cart h3 { font-size: 24px; margin-bottom: 10px; color: #2c3e50;}
@@ -65,7 +62,7 @@ body{ font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background:#
     </div>
 
 <?php
-// KIỂM TRA GIỎ HÀNG TRỐNG
+
 if(!isset($_SESSION['cart']) || count($_SESSION['cart']) == 0){
 ?>
     <div class="empty-cart">
@@ -76,7 +73,7 @@ if(!isset($_SESSION['cart']) || count($_SESSION['cart']) == 0){
     </div>
 <?php
 } else {
-    // NẾU CÓ HÀNG THÌ IN DANH SÁCH RA
+
     $tong = 0;
     foreach($_SESSION['cart'] as $id => $soluong){
         $sql = "SELECT * FROM sanpham WHERE id=$id";

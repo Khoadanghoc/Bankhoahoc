@@ -1,7 +1,6 @@
 <?php
 session_start();
 
-// 1. TRẠM GÁC: Kiểm tra xem có phải Admin không (Quyền = 1)
 if (!isset($_SESSION['user']) || $_SESSION['quyen'] != 1) {
     header("Location: ../index.php"); 
     exit;
@@ -41,6 +40,8 @@ $page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
         <a href="index.php?page=taikhoan">👥 Quản lý User</a>
         <a href="index.php?page=binhluan">💬 Quản lý Bình luận</a>
         <a href="index.php?page=tintuc">📰 Quản lý Tin tức</a>
+        <a href="index.php?page=magiamgia">🎟️ Quản lý Mã giảm giá</a>
+        <a href="index.php?page=cauhinh">⚙️ Cấu hình Thanh toán</a>
         <a href="../index.php" style="color:#e74c3c; margin-top: 50px;">🔙 Trở về Website</a>
     </div>
 
@@ -52,16 +53,16 @@ $page = isset($_GET['page']) ? $_GET['page'] : 'dashboard';
 
         <div class="content-box">
             <?php
-            // ĐÃ MỞ KHÓA FILE DASHBOARD
-            if ($page == 'dashboard') {
-                include 'dashboard.php'; 
-            } elseif ($page == 'loai') { include 'loai.php'; } 
+            if ($page == 'dashboard') { include 'dashboard.php'; } 
+            elseif ($page == 'loai') { include 'loai.php'; } 
             elseif ($page == 'sanpham') { include 'sanpham.php'; } 
             elseif ($page == 'donhang') { include 'donhang.php'; } 
             elseif ($page == 'taikhoan') { include 'taikhoan.php'; } 
             elseif ($page == 'binhluan') { include 'binhluan.php'; } 
             elseif ($page == 'tintuc') { include 'tintuc.php'; } 
-            else { echo "<h2>Tính năng này đang được phát triển...</h2>"; }
+            elseif ($page == 'magiamgia') { include 'magiamgia.php'; } 
+            elseif ($page == 'cauhinh') { include 'cauhinh.php'; } 
+            else { echo "<h2>Tính năng này đang được phát triển...</h2>"; } 
             ?>
         </div>
     </div>

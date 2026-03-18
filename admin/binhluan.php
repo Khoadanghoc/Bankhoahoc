@@ -3,7 +3,6 @@ $conn = connectDB();
 $action = isset($_GET['action']) ? $_GET['action'] : 'list';
 $msg = '';
 
-// 1. XỬ LÝ XÓA BÌNH LUẬN
 if ($action == 'delete' && isset($_GET['id'])) {
     $id_xoa = $_GET['id'];
     $stmt = $conn->prepare("DELETE FROM binhluan WHERE id = :id");
@@ -12,7 +11,6 @@ if ($action == 'delete' && isset($_GET['id'])) {
     $action = 'list';
 }
 
-// 2. XỬ LÝ TRẢ LỜI BÌNH LUẬN NHANH
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btn_traloi'])) {
     $id_bl = $_POST['id_bl'];
     $phanhoi = trim($_POST['phanhoi']);

@@ -3,9 +3,6 @@ $conn = connectDB();
 $action = isset($_GET['action']) ? $_GET['action'] : 'list';
 $msg = '';
 
-// ==========================================
-// 1. XỬ LÝ XÓA SẢN PHẨM
-// ==========================================
 if ($action == 'delete' && isset($_GET['id'])) {
     $id_xoa = $_GET['id'];
     $sql = "DELETE FROM sanpham WHERE id = :id";
@@ -15,50 +12,38 @@ if ($action == 'delete' && isset($_GET['id'])) {
     $action = 'list';
 }
 
-// ==========================================
-// 2. XỬ LÝ THÊM / SỬA (CÓ UPLOAD ẢNH)
-// ==========================================
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $ten = trim($_POST['ten']);
     $gia = $_POST['gia'];
     $loai = $_POST['loai'];
     $moTa = trim($_POST['moTa']);
     
-    // Xử lý hình ảnh
-    $hinh = $_POST['hinh_cu']; // Mặc định giữ lại hình cũ nếu không upload hình mới
+    $noiBat = isset($_POST['noiBat']) ? 1 : 0; 
+
+    $hinh = $_POST['hinh_cu']; 
     
-    // Nếu có chọn file upload và không bị lỗi
     if (isset($_FILES['file_hinh']) && $_FILES['file_hinh']['error'] == 0) {
-        $folder_luu = "../uploads/"; // Thư mục lưu ảnh gốc trên server
+        $folder_luu = "../uploads/"; 
+        if (!is_dir($folder_luu)) { mkdir($folder_luu, 0777, true); }
         
-        // Nếu thư mục uploads chưa có thì tự động tạo mới
-        if (!is_dir($folder_luu)) {
-            mkdir($folder_luu, 0777, true);
-        }
-        
-        // Tạo tên file mới tránh trùng lặp (thêm thời gian vào trước tên file)
         $ten_file_moi = time() . "_" . basename($_FILES['file_hinh']['name']);
         $duong_dan_luu = $folder_luu . $ten_file_moi;
         
-        // Di chuyển file từ bộ nhớ tạm vào thư mục uploads
         if (move_uploaded_file($_FILES['file_hinh']['tmp_name'], $duong_dan_luu)) {
-            // Đường dẫn lưu vào database (để ngoài web đọc được)
             $hinh = "uploads/" . $ten_file_moi; 
         }
     }
 
     if (isset($_POST['id_edit']) && $_POST['id_edit'] != '') {
-        // CẬP NHẬT
         $id_edit = $_POST['id_edit'];
-        $sql = "UPDATE sanpham SET ten=:ten, gia=:gia, hinh=:hinh, moTa=:moTa, loai=:loai WHERE id=:id";
+        $sql = "UPDATE sanpham SET ten=:ten, gia=:gia, hinh=:hinh, moTa=:moTa, loai=:loai, noiBat=:noiBat WHERE id=:id";
         $stmt = $conn->prepare($sql);
-        $stmt->execute(['ten'=>$ten, 'gia'=>$gia, 'hinh'=>$hinh, 'moTa'=>$moTa, 'loai'=>$loai, 'id'=>$id_edit]);
+        $stmt->execute(['ten'=>$ten, 'gia'=>$gia, 'hinh'=>$hinh, 'moTa'=>$moTa, 'loai'=>$loai, 'noiBat'=>$noiBat, 'id'=>$id_edit]);
         $msg = "✅ Cập nhật khóa học thành công!";
     } else {
-        // THÊM MỚI
-        $sql = "INSERT INTO sanpham (ten, gia, hinh, moTa, loai) VALUES (:ten, :gia, :hinh, :moTa, :loai)";
+        $sql = "INSERT INTO sanpham (ten, gia, hinh, moTa, loai, noiBat) VALUES (:ten, :gia, :hinh, :moTa, :loai, :noiBat)";
         $stmt = $conn->prepare($sql);
-        $stmt->execute(['ten'=>$ten, 'gia'=>$gia, 'hinh'=>$hinh, 'moTa'=>$moTa, 'loai'=>$loai]);
+        $stmt->execute(['ten'=>$ten, 'gia'=>$gia, 'hinh'=>$hinh, 'moTa'=>$moTa, 'loai'=>$loai, 'noiBat'=>$noiBat]);
         $msg = "✅ Thêm khóa học mới thành công!";
     }
     $action = 'list';
@@ -70,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 <?php if ($action == 'add' || $action == 'edit'): ?>
     <?php
-    $ten_cu = ''; $gia_cu = ''; $hinh_cu = ''; $moTa_cu = ''; $loai_cu = ''; $id_edit = '';
+    $ten_cu = ''; $gia_cu = ''; $hinh_cu = ''; $moTa_cu = ''; $loai_cu = ''; $noiBat_cu = 0; $id_edit = '';
     if ($action == 'edit' && isset($_GET['id'])) {
         $id_edit = $_GET['id'];
         $stmt = $conn->prepare("SELECT * FROM sanpham WHERE id = :id");
@@ -79,6 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         if ($row) {
             $ten_cu = $row['ten']; $gia_cu = $row['gia']; 
             $hinh_cu = $row['hinh']; $moTa_cu = $row['moTa']; $loai_cu = $row['loai'];
+            $noiBat_cu = isset($row['noiBat']) ? $row['noiBat'] : 0;
         }
     }
     ?>
@@ -119,6 +105,13 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                         <label style="font-weight:bold; display:block; margin-bottom:5px;">Mô tả khóa học:</label>
                         <textarea name="moTa" rows="5" required style="padding:10px; width:100%; border:1px solid #ccc; border-radius:4px;"><?= htmlspecialchars($moTa_cu) ?></textarea>
                     </div>
+
+                    <div style="margin-bottom: 15px; padding: 15px; background: #fdf2e9; border-left: 5px solid #e67e22; border-radius: 5px;">
+                        <label style="cursor: pointer; font-weight: bold; color: #d35400; display: flex; align-items: center; font-size: 16px;">
+                            <input type="checkbox" name="noiBat" value="1" <?= ($noiBat_cu == 1) ? 'checked' : '' ?> style="transform: scale(1.5); margin-right: 15px; cursor: pointer;"> 
+                            🔥 Đánh dấu là Khóa học Nổi bật (Hot)
+                        </label>
+                    </div>
                 </div>
 
                 <div style="flex: 1; background: #f9f9f9; padding: 15px; border-radius: 8px; text-align: center;">
@@ -150,12 +143,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <th style="padding: 12px; border: 1px solid #ddd; width: 60px; text-align:center;">ID</th>
             <th style="padding: 12px; border: 1px solid #ddd; width: 100px; text-align:center;">Hình ảnh</th>
             <th style="padding: 12px; border: 1px solid #ddd;">Tên khóa học</th>
+            <th style="padding: 12px; border: 1px solid #ddd; text-align:center;">Nổi bật</th>
             <th style="padding: 12px; border: 1px solid #ddd;">Danh mục</th>
             <th style="padding: 12px; border: 1px solid #ddd; text-align:right;">Giá tiền</th>
             <th style="padding: 12px; border: 1px solid #ddd; text-align:center; width: 150px;">Thao tác</th>
         </tr>
         <?php
-        // JOIN bảng sanpham với bảng loai để lấy tên danh mục thay vì ID
         $sql = "SELECT sp.*, l.ten as ten_loai FROM sanpham sp LEFT JOIN loai l ON sp.loai = l.id ORDER BY sp.id DESC";
         $stmt = $conn->prepare($sql);
         $stmt->execute();
@@ -172,6 +165,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             
             <td style="padding: 12px; border-right: 1px solid #eee; font-weight: 500; color: #2c3e50;">
                 <?= htmlspecialchars($sp['ten']) ?>
+            </td>
+
+            <td style="padding: 12px; border-right: 1px solid #eee; text-align:center;">
+                <?= (isset($sp['noiBat']) && $sp['noiBat'] == 1) ? '<span style="color:white; background:#e74c3c; padding:4px 10px; border-radius:15px; font-size:12px; font-weight:bold; box-shadow: 0 2px 4px rgba(231,76,60,0.3);">🔥 Hot</span>' : '' ?>
             </td>
             
             <td style="padding: 12px; border-right: 1px solid #eee;">

@@ -3,9 +3,6 @@ $conn = connectDB();
 $action = isset($_GET['action']) ? $_GET['action'] : 'list';
 $msg = '';
 
-// ==========================================
-// 1. XỬ LÝ XÓA ĐƠN HÀNG
-// ==========================================
 if ($action == 'delete' && isset($_GET['id'])) {
     $id_xoa = $_GET['id'];
     
@@ -20,9 +17,6 @@ if ($action == 'delete' && isset($_GET['id'])) {
     $action = 'list';
 }
 
-// ==========================================
-// 2. XỬ LÝ CẬP NHẬT TRẠNG THÁI ĐƠN HÀNG
-// ==========================================
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btn_capnhat'])) {
     $id_edit = $_POST['id_donhang'];
     $trangThaiMoi = $_POST['trangThai'];
@@ -42,8 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btn_capnhat'])) {
 <?php if ($action == 'detail' && isset($_GET['id'])): ?>
     <?php
     $id_donhang = $_GET['id'];
-    
-    // 1. Lấy thông tin chung của đơn hàng
+
     $stmt_dh = $conn->prepare("SELECT * FROM donhang WHERE id = :id");
     $stmt_dh->execute(['id' => $id_donhang]);
     $order = $stmt_dh->fetch();
@@ -93,7 +86,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btn_capnhat'])) {
                     <th style="padding: 10px; border-bottom: 2px solid #ddd; text-align: right; width: 120px;">Đơn giá</th>
                 </tr>
                 <?php
-                // Móc danh sách sản phẩm từ bảng chitietdonhang JOIN với sanpham
                 $sql_ct = "SELECT ct.*, sp.ten, sp.hinh FROM chitietdonhang ct JOIN sanpham sp ON ct.id_sanPham = sp.id WHERE ct.id_donHang = :id";
                 $stmt_ct = $conn->prepare($sql_ct);
                 $stmt_ct->execute(['id' => $id_donhang]);
@@ -142,7 +134,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btn_capnhat'])) {
         $donhangs = $stmt->fetchAll();
         
         foreach($donhangs as $dh):
-            // Setup màu và chữ cho Trạng thái
             $bg_color = "#f39c12"; $status_text = "Đang xử lý";
             if($dh['trangThai'] == 1) { $bg_color = "#3498db"; $status_text = "Đã xác nhận"; }
             elseif($dh['trangThai'] == 2) { $bg_color = "#27ae60"; $status_text = "Hoàn thành"; }

@@ -2,18 +2,12 @@
 $conn = connectDB();
 $action = isset($_GET['action']) ? $_GET['action'] : 'list';
 $msg = '';
-
-// ==========================================
-// 1. XỬ LÝ XÓA TIN TỨC
-// ==========================================
 if ($action == 'delete' && isset($_GET['id'])) {
     $id_xoa = $_GET['id'];
     
-    // Xóa tất cả bình luận "ăn theo" bài tin tức này trước
     $stmt_bl = $conn->prepare("DELETE FROM binhluan WHERE id_tinTuc = :id");
     $stmt_bl->execute(['id' => $id_xoa]);
     
-    // Sau đó mới trảm bài viết chính
     $stmt = $conn->prepare("DELETE FROM tintuc WHERE id = :id");
     $stmt->execute(['id' => $id_xoa]);
     
@@ -21,22 +15,17 @@ if ($action == 'delete' && isset($_GET['id'])) {
     $action = 'list';
 }
 
-// ==========================================
-// 2. XỬ LÝ THÊM / SỬA BÀI VIẾT
-// ==========================================
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $tieuDe = trim($_POST['tieuDe']);
     $noiDung = trim($_POST['NoiDung']);
 
     if (isset($_POST['id_edit']) && $_POST['id_edit'] != '') {
-        // CẬP NHẬT
         $id_edit = $_POST['id_edit'];
         $sql = "UPDATE tintuc SET tieuDe=:tieuDe, NoiDung=:noiDung WHERE id=:id";
         $stmt = $conn->prepare($sql);
         $stmt->execute(['tieuDe'=>$tieuDe, 'noiDung'=>$noiDung, 'id'=>$id_edit]);
         $msg = "✅ Cập nhật bài viết thành công!";
     } else {
-        // THÊM MỚI
         $sql = "INSERT INTO tintuc (tieuDe, NoiDung) VALUES (:tieuDe, :noiDung)";
         $stmt = $conn->prepare($sql);
         $stmt->execute(['tieuDe'=>$tieuDe, 'noiDung'=>$noiDung]);
@@ -104,7 +93,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $tintucs = $stmt->fetchAll();
         
         foreach($tintucs as $tt):
-            // Cắt nội dung ra làm đoạn ngắn để hiển thị cho đỡ chật bảng
             $tomTat = mb_substr(strip_tags($tt['NoiDung']), 0, 150) . '...';
         ?>
         <tr style="border-bottom: 1px solid #eee;">

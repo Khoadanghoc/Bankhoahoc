@@ -4,11 +4,9 @@ $action = isset($_GET['action']) ? $_GET['action'] : 'list';
 $msg = '';
 $err = '';
 
-// 1. XỬ LÝ XÓA USER
 if ($action == 'delete' && isset($_GET['user'])) {
     $user_xoa = $_GET['user'];
     
-    // Bảo vệ: Không cho phép tự xóa tài khoản đang đăng nhập
     if ($user_xoa === $_SESSION['user']) {
         $err = "❌ Cảnh báo: Bạn không thể tự xóa tài khoản của chính mình!";
     } else {
@@ -19,7 +17,6 @@ if ($action == 'delete' && isset($_GET['user'])) {
     $action = 'list';
 }
 
-// 2. XỬ LÝ PHÂN QUYỀN (THĂNG CẤP / GIÁNG CẤP)
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btn_capnhat'])) {
     $user_edit = $_POST['user_edit'];
     $quyen = $_POST['quyen'];
@@ -54,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btn_capnhat'])) {
         $stt = 1;
         
         foreach($users as $u):
-            $is_me = ($u['user'] === $_SESSION['user']); // Đánh dấu acc đang login
+            $is_me = ($u['user'] === $_SESSION['user']); 
         ?>
         <tr style="border-bottom: 1px solid #eee; <?= $is_me ? 'background-color: #fdfaf0;' : '' ?>">
             <td style="padding: 12px; border-right: 1px solid #eee; text-align:center; font-weight:bold;"><?= $stt++ ?></td>

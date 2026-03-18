@@ -1,26 +1,21 @@
 <?php
 $conn = connectDB();
 
-// 1. TÍNH TỔNG DOANH THU (Chỉ cộng tiền của những đơn có trangThai = 2 tức là Hoàn thành)
 $stmt_dt = $conn->query("SELECT SUM(tongtien) as tong_dt FROM donhang WHERE trangThai = 2");
-$doanh_thu = $stmt_dt->fetch()['tong_dt'] ?? 0; // Nếu chưa bán được gì thì gán bằng 0
+$doanh_thu = $stmt_dt->fetch()['tong_dt'] ?? 0; 
 
-// 2. TỔNG SỐ ĐƠN HÀNG (Đếm tất cả)
 $stmt_dh = $conn->query("SELECT COUNT(id) as tong_dh FROM donhang");
 $so_don_hang = $stmt_dh->fetch()['tong_dh'] ?? 0;
 
-// 3. TỔNG SỐ KHÓA HỌC
 $stmt_sp = $conn->query("SELECT COUNT(id) as tong_sp FROM sanpham");
 $so_khoa_hoc = $stmt_sp->fetch()['tong_sp'] ?? 0;
 
-// 4. TỔNG SỐ HỌC VIÊN (Chỉ đếm user có quyền = 0)
 $stmt_user = $conn->query("SELECT COUNT(user) as tong_user FROM taikhoan WHERE quyen = 0");
 $so_hoc_vien = $stmt_user->fetch()['tong_user'] ?? 0;
 
 ?>
 
 <style>
-    /* CSS CHO CÁC THẺ THỐNG KÊ */
     .dashboard-cards {
         display: grid;
         grid-template-columns: repeat(4, 1fr);
@@ -42,7 +37,6 @@ $so_hoc_vien = $stmt_user->fetch()['tong_user'] ?? 0;
     .card-info p { margin: 0; font-size: 16px; font-weight: 500; opacity: 0.9; text-transform: uppercase;}
     .card-icon { font-size: 45px; opacity: 0.5; }
 
-    /* BẢNG ĐƠN HÀNG GẦN ĐÂY */
     .recent-orders { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.05); }
     .recent-orders h3 { margin-top: 0; color: #2c3e50; border-bottom: 2px solid #eee; padding-bottom: 15px; }
     .status-badge { padding: 4px 10px; border-radius: 15px; font-size: 12px; font-weight: bold; color: white; }
@@ -96,7 +90,6 @@ $so_hoc_vien = $stmt_user->fetch()['tong_user'] ?? 0;
         </tr>
         
         <?php
-        // Lấy 5 đơn hàng mới nhất
         $stmt_5 = $conn->query("SELECT * FROM donhang ORDER BY id DESC LIMIT 5");
         $donhang_moi = $stmt_5->fetchAll();
         

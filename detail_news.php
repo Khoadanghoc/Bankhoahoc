@@ -3,21 +3,15 @@ require_once 'index_funs.php';
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $newsDetail = getNewsDetail($id);
 
-// Mở kết nối DB trực tiếp ở đây để xử lý truy vấn Bình Luận
 $conn = connectDB(); 
 
-// ==========================================
-// XỬ LÝ KHI NGƯỜI DÙNG BẤM NÚT "GỬI BÌNH LUẬN"
-// ==========================================
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btn_binhluan'])) {
-    // Trạm gác: Chắc chắn đã đăng nhập mới cho lưu
     if (isset($_SESSION['user'])) {
         $noidung = trim($_POST['noidung']);
         
         if ($noidung != '') {
             $user = $_SESSION['user'];
-            
-            // Lưu vào database (dùng NOW() để lấy giờ hệ thống hiện tại)
+
             $sql_insert = "INSERT INTO binhluan (id_tinTuc, user, noidung, ngay_bl) VALUES (:id_tinTuc, :user, :noidung, NOW())";
             $stmt_insert = $conn->prepare($sql_insert);
             $stmt_insert->execute([
@@ -26,7 +20,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['btn_binhluan'])) {
                 'noidung' => $noidung
             ]);
             
-            // Lưu xong thì dùng JS F5 lại trang để hiện bình luận mới, tránh bị gửi trùng 2 lần khi ấn F5
             echo "<script>window.location.href='index.php?page=detail_news&id=$id';</script>";
             exit;
         }
@@ -62,7 +55,6 @@ if($newsDetail):
 
             <div class="comment-list">
                 <?php
-                // Móc toàn bộ bình luận của bài viết này ra, thằng nào comment sau (mới nhất) thì nổi lên đầu (DESC)
                 $sql_bl = "SELECT * FROM binhluan WHERE id_tinTuc = :id ORDER BY ngay_bl DESC";
                 $stmt_bl = $conn->prepare($sql_bl);
                 $stmt_bl->execute(['id' => $id]);

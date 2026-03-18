@@ -2,24 +2,16 @@
 $conn = connectDB();
 $action = isset($_GET['action']) ? $_GET['action'] : 'list';
 $msg = '';
-
-// ==========================================
-// 1. XỬ LÝ LÊN / XUỐNG THỨ TỰ
-// ==========================================
 if (($action == 'moveup' || $action == 'movedown') && isset($_GET['id'])) {
     $id_hien_tai = $_GET['id'];
-    
-    // Lấy thông tin thằng đang được bấm
     $stmt = $conn->prepare("SELECT id, thuTu FROM loai WHERE id = :id");
     $stmt->execute(['id' => $id_hien_tai]);
     $current = $stmt->fetch();
 
     if ($current) {
         if ($action == 'moveup') {
-            // Lên: Tìm thằng có thứ tự nhỏ hơn gần nhất (nằm ngay trên nó)
             $sql_doi = "SELECT id, thuTu FROM loai WHERE thuTu < :thuTu ORDER BY thuTu DESC LIMIT 1";
         } else {
-            // Xuống: Tìm thằng có thứ tự lớn hơn gần nhất (nằm ngay dưới nó)
             $sql_doi = "SELECT id, thuTu FROM loai WHERE thuTu > :thuTu ORDER BY thuTu ASC LIMIT 1";
         }
         
@@ -27,25 +19,18 @@ if (($action == 'moveup' || $action == 'movedown') && isset($_GET['id'])) {
         $stmt2->execute(['thuTu' => $current['thuTu']]);
         $target = $stmt2->fetch();
 
-        // Nếu tìm thấy thằng để đổi chỗ
         if ($target) {
-            // Cập nhật thằng mục tiêu thành thứ tự của thằng hiện tại
             $stmtUpd1 = $conn->prepare("UPDATE loai SET thuTu = :thuTuMoi WHERE id = :id");
             $stmtUpd1->execute(['thuTuMoi' => $current['thuTu'], 'id' => $target['id']]);
             
-            // Cập nhật thằng hiện tại thành thứ tự của thằng mục tiêu
             $stmtUpd2 = $conn->prepare("UPDATE loai SET thuTu = :thuTuMoi WHERE id = :id");
             $stmtUpd2->execute(['thuTuMoi' => $target['thuTu'], 'id' => $current['id']]);
         }
     }
-    // Dùng JS để load lại trang xóa cái action trên URL đi
     echo "<script>window.location.href='index.php?page=loai';</script>";
     exit;
 }
 
-// ==========================================
-// 2. XỬ LÝ XÓA
-// ==========================================
 if ($action == 'delete' && isset($_GET['id'])) {
     $id_xoa = $_GET['id'];
     $sql = "DELETE FROM loai WHERE id = :id";
@@ -55,23 +40,17 @@ if ($action == 'delete' && isset($_GET['id'])) {
     $action = 'list';
 }
 
-// ==========================================
-// 3. XỬ LÝ THÊM / SỬA 
-// ==========================================
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $ten = trim($_POST['ten']);
     $noiBat = isset($_POST['noiBat']) ? 1 : 0;
 
     if (isset($_POST['id_edit']) && $_POST['id_edit'] != '') {
-        // CẬP NHẬT (Bỏ update cột thuTu)
         $id_edit = $_POST['id_edit'];
         $sql = "UPDATE loai SET ten=:ten, noiBat=:noiBat WHERE id=:id";
         $stmt = $conn->prepare($sql);
         $stmt->execute(['ten'=>$ten, 'noiBat'=>$noiBat, 'id'=>$id_edit]);
         $msg = "✅ Cập nhật danh mục thành công!";
     } else {
-        // THÊM MỚI (Tự động tính thứ tự)
-        // Tìm số thứ tự to nhất hiện tại
         $stmtMax = $conn->query("SELECT MAX(thuTu) as maxTu FROM loai");
         $rowMax = $stmtMax->fetch();
         $thuTuMoi = ($rowMax['maxTu'] !== null) ? $rowMax['maxTu'] + 1 : 1;
